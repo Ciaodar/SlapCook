@@ -1,54 +1,60 @@
 plugins {
-    id 'multiloader-loader'
-    id 'fabric-loom'
+    id 'dev.architectury.loom' version '1.7-SNAPSHOT'
+}
+
+configurations {
+    commonJava {
+        canBeResolved = true
+    }
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:${minecraft_version}")
+    minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
     mappings loom.officialMojangMappings()
-    modImplementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
+    modImplementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+
+    commonJava(project(path: ':common', configuration: 'commonJava'))
 }
 
-loom {
-    def aw = project(':common').file("src/main/resources/${mod_id}.accesswidener")
-    if (aw.exists()) {
-        accessWidenerPath.set(aw)
-    }
-    runs {
-        client {
-            client()
-            setConfigName('Fabric Client')
-            ideConfigGenerated(true)
-            runDir('runs/client')
-        }
-        server {
-            server()
-            setConfigName('Fabric Server')
-            ideConfigGenerated(true)
-            runDir('runs/server')
+sourceSets {
+    main {
+        resources {
+            srcDir project(':common').file('src/main/resources')
         }
     }
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava)
+    source(configurations.commonJava)
 }
 
 processResources {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    def expandProps = [
+            'version'              : rootProject.version,
+            'mod_id'               : rootProject.mod_id,
+            'mod_name'             : rootProject.mod_name,
+            'mod_author'           : rootProject.mod_author,
+            'license'              : rootProject.license,
+            'description'          : rootProject.description,
+            'fabric_loader_version': rootProject.fabric_loader_version
+    ]
+    inputs.properties(expandProps)
+
+    filesMatching('fabric.mod.json') {
+        expand expandProps
+    }
+    filesMatching('pack.mcmeta') {
+        expand expandProps
+    }
 }
 
-// Implement mcgradleconventions loader attribute
-def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
-['apiElements', 'runtimeElements', 'sourcesElements', 'javadocElements', 'includeInternal', 'modCompileClasspath'].each { variant ->
-    configurations.named(variant) {
-        attributes {
-            attribute(loaderAttribute, 'fabric')
-        }
-    }
+tasks.named('jar', Jar).configure {
+    archiveClassifier = 'dev'
 }
-sourceSets.configureEach {
-    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
-        configurations.named(variant) {
-            attributes {
-                attribute(loaderAttribute, 'fabric')
-            }
-        }
-    }
+
+tasks.named('remapJar').configure {
+    archiveFileName = "${rootProject.mod_id}-fabric-${rootProject.minecraft_version}-${rootProject.mod_version}.jar"
 }

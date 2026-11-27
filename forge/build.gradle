@@ -1,0 +1,67 @@
+plugins {
+    id 'dev.architectury.loom' version '1.7-SNAPSHOT'
+}
+
+loom {
+    forge {
+        mixinConfig "slapcook.mixins.json"
+    }
+}
+
+configurations {
+    commonJava {
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    forge "net.minecraftforge:forge:${rootProject.minecraft_version}-${rootProject.forge_version}"
+
+    commonJava(project(path: ':common', configuration: 'commonJava'))
+}
+
+sourceSets {
+    main {
+        resources {
+            srcDir project(':common').file('src/main/resources')
+        }
+    }
+}
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn(configurations.commonJava)
+    source(configurations.commonJava)
+}
+
+processResources {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    def expandProps = [
+            'version'                : rootProject.version,
+            'mod_id'                 : rootProject.mod_id,
+            'mod_name'               : rootProject.mod_name,
+            'mod_author'             : rootProject.mod_author,
+            'credits'                : rootProject.credits,
+            'license'                : rootProject.license,
+            'description'            : rootProject.description,
+            'minecraft_version_range': rootProject.minecraft_version_range
+    ]
+    inputs.properties(expandProps)
+
+    filesMatching('META-INF/mods.toml') {
+        expand expandProps
+    }
+    filesMatching('pack.mcmeta') {
+        expand expandProps
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    archiveClassifier = 'dev'
+}
+
+tasks.named('remapJar').configure {
+    archiveFileName = "${rootProject.mod_id}-forge-${rootProject.minecraft_version}-${rootProject.mod_version}.jar"
+}

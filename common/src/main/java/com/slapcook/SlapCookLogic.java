@@ -1,21 +1,20 @@
 package com.slapcook;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -65,7 +64,7 @@ public final class SlapCookLogic {
         level.sendParticles(ParticleTypes.LARGE_SMOKE, px, py, pz, 4, 0.2, 0.2, 0.2, 0.02);
         level.sendParticles(ParticleTypes.SMOKE, px, py, pz, 8, 0.25, 0.25, 0.25, 0.03);
         level.sendParticles(ParticleTypes.FLAME, px, py, pz, 4, 0.2, 0.2, 0.2, 0.02);
-        level.playSound((Entity) null, firePos, SoundEvents.GENERIC_BURN, SoundSource.PLAYERS, 0.45F, 1.25F);
+        level.playSound((Player) null, firePos, SoundEvents.GENERIC_BURN, SoundSource.PLAYERS, 0.45F, 1.25F);
     }
 
     /**
@@ -92,7 +91,7 @@ public final class SlapCookLogic {
         }
 
         Vec3 eye = player.getEyePosition();
-        Vec3 end = eye.add(player.getLookAngle().scale(player.blockInteractionRange()));
+        Vec3 end = eye.add(player.getLookAngle().scale(4.5D));
         BlockHitResult hit = level.clip(new ClipContext(eye, end, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
         if (hit.getType() != HitResult.Type.BLOCK) {
             return;
@@ -117,14 +116,14 @@ public final class SlapCookLogic {
         if (hitResult.status() == LavaSlapTracker.Status.PROGRESS) {
             level.sendParticles(ParticleTypes.SMOKE, loc.x, loc.y + 0.1, loc.z, 4, 0.15, 0.1, 0.15, 0.02);
             level.sendParticles(ParticleTypes.FLAME, loc.x, loc.y + 0.1, loc.z, 2, 0.12, 0.08, 0.12, 0.01);
-            level.playSound((Entity) null, soundPos, SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS,
+            level.playSound((Player) null, soundPos, SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS,
                     0.35F, 1.2F + hitResult.hitCount() * 0.25F);
         } else if (hitResult.status() == LavaSlapTracker.Status.COOKED) {
             giveCookedItem(player, held, cooked);
             level.sendParticles(ParticleTypes.LARGE_SMOKE, loc.x, loc.y + 0.15, loc.z, 4, 0.2, 0.12, 0.2, 0.02);
             level.sendParticles(ParticleTypes.SMOKE, loc.x, loc.y + 0.15, loc.z, 8, 0.25, 0.15, 0.25, 0.03);
             level.sendParticles(ParticleTypes.FLAME, loc.x, loc.y + 0.15, loc.z, 5, 0.2, 0.12, 0.2, 0.02);
-            level.playSound((Entity) null, soundPos, SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS, 0.6F, 0.95F);
+            level.playSound((Player) null, soundPos, SoundEvents.LAVA_EXTINGUISH, SoundSource.PLAYERS, 0.6F, 0.95F);
         }
     }
 
@@ -136,7 +135,7 @@ public final class SlapCookLogic {
         if (rawStack.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        SingleRecipeInput input = new SingleRecipeInput(rawStack);
+        SimpleContainer input = new SimpleContainer(rawStack.copy());
         for (RecipeType<? extends AbstractCookingRecipe> recipeType : COOKING_RECIPE_TYPES) {
             ItemStack cooked = findCookingResult(level, recipeType, input, rawStack);
             if (!cooked.isEmpty()) {
@@ -149,14 +148,14 @@ public final class SlapCookLogic {
     private static <T extends AbstractCookingRecipe> ItemStack findCookingResult(
             ServerLevel level,
             RecipeType<T> recipeType,
-            SingleRecipeInput input,
+            Container input,
             ItemStack rawStack
     ) {
-        Optional<RecipeHolder<T>> holder = level.getRecipeManager().getRecipeFor(recipeType, input, level);
-        if (holder.isEmpty()) {
+        Optional<T> recipe = level.getRecipeManager().getRecipeFor(recipeType, input, level);
+        if (recipe.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        ItemStack result = holder.get().value().assemble(input, level.registryAccess());
+        ItemStack result = recipe.get().assemble(input, level.registryAccess());
         if (result.isEmpty() || result.getCount() <= 0) {
             return ItemStack.EMPTY;
         }
@@ -167,7 +166,7 @@ public final class SlapCookLogic {
     }
 
     private static boolean isCookableFoodOutput(ItemStack stack) {
-        return stack.has(DataComponents.FOOD);
+        return stack.getItem().isEdible();
     }
 
     private static void giveCookedItem(ServerPlayer player, ItemStack rawStack, ItemStack cookedStack) {
