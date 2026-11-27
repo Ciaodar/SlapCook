@@ -152,7 +152,7 @@ public final class SlapCookLogic {
             SingleRecipeInput input,
             ItemStack rawStack
     ) {
-        Optional<RecipeHolder<T>> holder = level.recipeAccess().getRecipeFor(recipeType, input, level);
+        Optional<RecipeHolder<T>> holder = level.getRecipeManager().getRecipeFor(recipeType, input, level);
         if (holder.isEmpty()) {
             return ItemStack.EMPTY;
         }
