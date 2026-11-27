@@ -156,7 +156,7 @@ public final class SlapCookLogic {
         if (holder.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        ItemStack result = holder.get().value().assemble(input);
+        ItemStack result = holder.get().value().assemble(input, level.registryAccess());
         if (result.isEmpty() || result.getCount() <= 0) {
             return ItemStack.EMPTY;
         }

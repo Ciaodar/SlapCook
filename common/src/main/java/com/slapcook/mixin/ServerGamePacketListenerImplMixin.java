@@ -2,7 +2,6 @@ package com.slapcook.mixin;
 
 import com.slapcook.LavaSlapTracker;
 import com.slapcook.SlapCookLogic;
-import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
@@ -35,11 +34,6 @@ public abstract class ServerGamePacketListenerImplMixin {
 
     @Unique
     private long slapcook$lastNonAttackTick = Long.MIN_VALUE;
-
-    @Inject(method = "handleAttack", at = @At("RETURN"))
-    private void slapcook$onHandleAttack(ServerboundAttackPacket packet, CallbackInfo ci) {
-        this.slapcook$recordNonAttackTick();
-    }
 
     @Inject(method = "handleInteract", at = @At("RETURN"))
     private void slapcook$onHandleInteract(ServerboundInteractPacket packet, CallbackInfo ci) {
