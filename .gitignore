@@ -26,6 +26,7 @@ out/
 
 # Releases
 /releases/
+/branding/
 
 # Logs & crash reports
 *.log
