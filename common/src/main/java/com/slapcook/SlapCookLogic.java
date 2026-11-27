@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
@@ -180,7 +179,7 @@ public final class SlapCookLogic {
             rawStack.shrink(1);
         }
         if (!player.getInventory().add(cookedStack)) {
-            player.drop(cookedStack, false, Prediction.SERVER_ONLY);
+            player.drop(cookedStack, false);
         }
     }
 }
