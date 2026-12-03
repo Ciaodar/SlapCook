@@ -24,10 +24,32 @@ bin/
 eclipse/
 out/
 
-# Releases
-/releases/
-/branding/
+# AI & Coding Agents
+.agents/
+.agent/
+.claude/
+.cursor/
+.codex/
+.gemini/
+.windsurf/
+.aider*
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+CURSOR.md
+.cursorrules
+.clinerules
+.windsurfrules
+*.local.md
 
-# Logs & crash reports
+# Local Branding & Release Outputs
+/branding/
+/releases/
+
+# Logs & Crash Reports
 *.log
 hs_err_pid*
+
+# OS
+.DS_Store
+Thumbs.db
