@@ -119,4 +119,44 @@ public class LavaSlapTrackerTest {
         assertEquals(new LavaSlapTracker.HitResult(LavaSlapTracker.Status.PROGRESS, 1),
                 tracker.recordHit(item, 14L));
     }
+
+    @Test
+    @DisplayName("Custom hitsRequired = 1 cooks immediately on first hit")
+    void customHitsRequiredOneCooksImmediately() {
+        LavaSlapTracker<String> tracker = new LavaSlapTracker<>();
+
+        assertEquals(new LavaSlapTracker.HitResult(LavaSlapTracker.Status.COOKED, 1),
+                tracker.recordHit("beef", 10L, 1));
+        assertEquals(new LavaSlapTracker.HitResult(LavaSlapTracker.Status.COOKED, 1),
+                tracker.recordHit("beef", 12L, 1));
+    }
+
+    @Test
+    @DisplayName("Custom hitsRequired = 5 requires 5 hits to cook")
+    void customHitsRequiredFiveRequiresFiveHits() {
+        LavaSlapTracker<String> tracker = new LavaSlapTracker<>();
+        String item = "porkchop";
+
+        assertEquals(new LavaSlapTracker.HitResult(LavaSlapTracker.Status.PROGRESS, 1),
+                tracker.recordHit(item, 10L, 5));
+        assertEquals(new LavaSlapTracker.HitResult(LavaSlapTracker.Status.PROGRESS, 2),
+                tracker.recordHit(item, 12L, 5));
+        assertEquals(new LavaSlapTracker.HitResult(LavaSlapTracker.Status.PROGRESS, 3),
+                tracker.recordHit(item, 14L, 5));
+        assertEquals(new LavaSlapTracker.HitResult(LavaSlapTracker.Status.PROGRESS, 4),
+                tracker.recordHit(item, 16L, 5));
+        assertEquals(new LavaSlapTracker.HitResult(LavaSlapTracker.Status.COOKED, 5),
+                tracker.recordHit(item, 18L, 5));
+    }
+
+    @Test
+    @DisplayName("Custom hitsRequired <= 0 clamps to 1 and cooks immediately")
+    void nonPositiveHitsRequiredClampsToOne() {
+        LavaSlapTracker<String> tracker = new LavaSlapTracker<>();
+
+        assertEquals(new LavaSlapTracker.HitResult(LavaSlapTracker.Status.COOKED, 1),
+                tracker.recordHit("chicken", 10L, 0));
+        assertEquals(new LavaSlapTracker.HitResult(LavaSlapTracker.Status.COOKED, 1),
+                tracker.recordHit("chicken", 12L, -4));
+    }
 }

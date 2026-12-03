@@ -1,5 +1,6 @@
 package com.slapcook;
 
+import com.slapcook.config.SlapCookConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,9 +41,15 @@ public final class SlapCookLogic {
     }
 
     /**
-     * Cooks one item from the player's main hand when they extinguish a fire block.
+     * Tracks consecutive fire extinguishes and cooks one item from the player's main hand
+     * after reaching {@link SlapCookConfig#getHitsRequired()} hits.
      */
-    public static void onFireExtinguished(ServerLevel level, ServerPlayer player, BlockPos firePos) {
+    public static void onFireExtinguished(
+            ServerLevel level,
+            ServerPlayer player,
+            BlockPos firePos,
+            LavaSlapTracker<Item> tracker
+    ) {
         if (level.isClientSide() || player.isSpectator()) {
             return;
         }
@@ -57,15 +64,28 @@ public final class SlapCookLogic {
             return;
         }
 
-        giveCookedItem(player, held, cooked);
+        LavaSlapTracker.HitResult hitResult = tracker.recordHit(
+                held.getItem(),
+                level.getGameTime(),
+                SlapCookConfig.getHitsRequired()
+        );
 
         double px = firePos.getX() + 0.5;
         double py = firePos.getY() + 0.35;
         double pz = firePos.getZ() + 0.5;
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, px, py, pz, 4, 0.2, 0.2, 0.2, 0.02);
-        level.sendParticles(ParticleTypes.SMOKE, px, py, pz, 8, 0.25, 0.25, 0.25, 0.03);
-        level.sendParticles(ParticleTypes.FLAME, px, py, pz, 4, 0.2, 0.2, 0.2, 0.02);
-        level.playSound((Entity) null, firePos, SoundEvents.GENERIC_BURN, SoundSource.PLAYERS, 0.45F, 1.25F);
+
+        if (hitResult.status() == LavaSlapTracker.Status.PROGRESS) {
+            level.sendParticles(ParticleTypes.SMOKE, px, py, pz, 4, 0.15, 0.15, 0.15, 0.02);
+            level.sendParticles(ParticleTypes.FLAME, px, py, pz, 2, 0.12, 0.12, 0.12, 0.01);
+            level.playSound((Entity) null, firePos, SoundEvents.GENERIC_BURN, SoundSource.PLAYERS,
+                    0.3F, 1.1F + hitResult.hitCount() * 0.2F);
+        } else if (hitResult.status() == LavaSlapTracker.Status.COOKED) {
+            giveCookedItem(player, held, cooked);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, px, py, pz, 4, 0.2, 0.2, 0.2, 0.02);
+            level.sendParticles(ParticleTypes.SMOKE, px, py, pz, 8, 0.25, 0.25, 0.25, 0.03);
+            level.sendParticles(ParticleTypes.FLAME, px, py, pz, 4, 0.2, 0.2, 0.2, 0.02);
+            level.playSound((Entity) null, firePos, SoundEvents.GENERIC_BURN, SoundSource.PLAYERS, 0.5F, 0.95F);
+        }
     }
 
     /**
@@ -110,7 +130,11 @@ public final class SlapCookLogic {
             return;
         }
 
-        LavaSlapTracker.HitResult hitResult = tracker.recordHit(held.getItem(), gameTime);
+        LavaSlapTracker.HitResult hitResult = tracker.recordHit(
+                held.getItem(),
+                gameTime,
+                SlapCookConfig.getHitsRequired()
+        );
         Vec3 loc = hit.getLocation();
         BlockPos soundPos = BlockPos.containing(loc);
 
