@@ -1,0 +1,9 @@
+{
+  "title.slapcook.config": "SlapCook Settings",
+  "category.slapcook.general": "General",
+  "option.slapcook.hits_required": "Hits Required to Cook",
+  "option.slapcook.hits_required.tooltip": "Number of fire extinguishes or lava slaps required to cook 1 food item.",
+  "slapcook.configuration.title": "SlapCook Settings",
+  "slapcook.configuration.general": "General",
+  "slapcook.configuration.hitsRequired": "Hits Required to Cook"
+}

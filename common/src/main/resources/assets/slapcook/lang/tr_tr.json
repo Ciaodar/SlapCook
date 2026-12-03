@@ -1,0 +1,9 @@
+{
+  "title.slapcook.config": "SlapCook Ayarları",
+  "category.slapcook.general": "Genel",
+  "option.slapcook.hits_required": "Pişirme İçin Gerekli Vuruş",
+  "option.slapcook.hits_required.tooltip": "1 adet yemek pişirmek için gereken ateş söndürme veya lav vuruşu sayısı.",
+  "slapcook.configuration.title": "SlapCook Ayarları",
+  "slapcook.configuration.general": "Genel",
+  "slapcook.configuration.hitsRequired": "Pişirme İçin Gerekli Vuruş"
+}

@@ -1,5 +1,6 @@
 package com.slapcook.mixin;
 
+import com.slapcook.LavaSlapTracker;
 import com.slapcook.SlapCookGameModeAccess;
 import com.slapcook.SlapCookLogic;
 import net.minecraft.core.BlockPos;
@@ -8,6 +9,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Blocks;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -43,6 +45,9 @@ public abstract class ServerPlayerGameModeMixin implements SlapCookGameModeAcces
     @Unique
     private long slapcook$lastFireExtinguishTick = Long.MIN_VALUE;
 
+    @Unique
+    private final LavaSlapTracker<Item> slapcook$fireTracker = new LavaSlapTracker<>();
+
     @Inject(method = "handleBlockBreakAction", at = @At("HEAD"))
     private void slapcook$onHandleBlockBreakAction(
             BlockPos pos,
@@ -70,7 +75,7 @@ public abstract class ServerPlayerGameModeMixin implements SlapCookGameModeAcces
         this.slapcook$wasFireBlock = false;
         if (wasFire && cir.getReturnValueZ()) {
             this.slapcook$lastFireExtinguishTick = this.level.getGameTime();
-            SlapCookLogic.onFireExtinguished(this.level, this.player, pos);
+            SlapCookLogic.onFireExtinguished(this.level, this.player, pos, this.slapcook$fireTracker);
         }
     }
 
