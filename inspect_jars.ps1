@@ -1,0 +1,5 @@
+$jar = "C:\Program Files\Java\jdk-25\bin\jar.exe"
+Write-Host "--- Fabric JAR ---"
+& $jar tf "c:\Users\meteh\MineDev\SlapCook\fabric\build\libs\slapcook-fabric-1.0.0.jar" | Select-String "config", "lang", "fabric.mod.json"
+Write-Host "--- NeoForge JAR ---"
+& $jar tf "c:\Users\meteh\MineDev\SlapCook\neoforge\build\libs\slapcook-neoforge-1.0.0.jar" | Select-String "config", "lang"

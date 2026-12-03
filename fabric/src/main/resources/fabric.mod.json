@@ -13,6 +13,9 @@
   "entrypoints": {
     "main": [
       "com.slapcook.fabric.SlapCookFabric"
+    ],
+    "modmenu": [
+      "com.slapcook.fabric.config.SlapCookModMenu"
     ]
   },
   "mixins": [
@@ -22,5 +25,9 @@
     "fabricloader": ">=${fabric_loader_version}",
     "minecraft": "~${minecraft_version}",
     "java": ">=${java_version}"
+  },
+  "suggests": {
+    "cloth-config": "*",
+    "modmenu": "*"
   }
 }
