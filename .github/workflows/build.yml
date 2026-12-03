@@ -1,0 +1,62 @@
+name: Build
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read build metadata
+        id: meta
+        shell: bash
+        run: |
+          JAVA_VER=$(grep '^java_version=' gradle.properties | cut -d'=' -f2 | tr -d '\r')
+          echo "java_version=${JAVA_VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK ${{ steps.meta.outputs.java_version }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ steps.meta.outputs.java_version }}
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build and Test
+        shell: bash
+        run: |
+          if [ -d "neoforge" ]; then
+            ./gradlew :common:test :fabric:build :neoforge:build --no-daemon
+          elif [ -d "forge" ]; then
+            ./gradlew :common:test :fabric:build :forge:build --no-daemon
+          else
+            ./gradlew :common:test :fabric:build --no-daemon
+          fi
+
+      - name: Upload Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: slapcook-${{ github.ref_name }}
+          path: |
+            fabric/build/libs/*.jar
+            !fabric/build/libs/*-dev.jar
+            !fabric/build/libs/*-sources.jar
+            !fabric/build/libs/*-javadoc.jar
+            neoforge/build/libs/*.jar
+            !neoforge/build/libs/*-dev.jar
+            !neoforge/build/libs/*-sources.jar
+            !neoforge/build/libs/*-javadoc.jar
+            forge/build/libs/*.jar
+            !forge/build/libs/*-dev.jar
+            !forge/build/libs/*-sources.jar
+            !forge/build/libs/*-javadoc.jar
