@@ -25,9 +25,18 @@ public final class LavaSlapTracker<T> {
     private long lastHitTick = Long.MIN_VALUE;
 
     /**
-     * Records a punch against lava with the given item at {@code gameTime}.
+     * Records a punch against lava or fire with the given item at {@code gameTime}.
      */
     public HitResult recordHit(T item, long gameTime) {
+        return recordHit(item, gameTime, HITS_REQUIRED);
+    }
+
+    /**
+     * Records a punch against lava or fire with the given item at {@code gameTime}
+     * requiring {@code hitsRequired} valid hits (clamped to at least 1).
+     */
+    public HitResult recordHit(T item, long gameTime, int hitsRequired) {
+        int targetHits = Math.max(1, hitsRequired);
         if (item == null) {
             return new HitResult(Status.IGNORED, 0);
         }
@@ -47,10 +56,10 @@ public final class LavaSlapTracker<T> {
         this.lastHitTick = gameTime;
         this.hitCount++;
 
-        if (this.hitCount >= HITS_REQUIRED) {
+        if (this.hitCount >= targetHits) {
             this.hitCount = 0;
             this.trackedItem = null;
-            return new HitResult(Status.COOKED, HITS_REQUIRED);
+            return new HitResult(Status.COOKED, targetHits);
         }
         return new HitResult(Status.PROGRESS, this.hitCount);
     }
